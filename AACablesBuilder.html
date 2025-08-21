@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AA Cables Online Quote Builder</title>
+  <style>
+    :root {
+      --bg: #f9fafb;
+      --card: #ffffff;
+      --ink: #111;
+      --muted: #666;
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --remove: #e11d48;
+      --remove-hover: #9f1239;
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial;
+    }
+    header {
+      padding: 22px 16px;
+      background: linear-gradient(90deg, #f9fafb, #f3f4f6);
+      color: #111;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    header h1 {
+      font-size: 22px;
+      margin: 0;
+      font-weight: 800;
+      letter-spacing: .3px;
+    }
+    header img {
+      max-height: 120px; /* bigger logo */
+      margin-bottom: 12px;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,.1));
+    }
+    main {
+      max-width: 1050px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      box-shadow: 0 4px 14px rgba(0,0,0,.05);
+    }
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1.1fr .7fr .6fr .6fr auto;
+      gap: 12px;
+      padding: 16px;
+    }
+    label {
+      font-size: 12px;
+      color: #374151;
+      margin-bottom: 6px;
+      display: block;
+    }
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      outline: none;
+      font-size: 14px;
+    }
+    select:focus, input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(14,165,233,.2);
+    }
+    button {
+      cursor: pointer;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 10px 18px;
+      font-weight: 600;
+      transition: background .2s ease, color .2s ease;
+      font-size: 14px;
+    }
+    #add {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+    }
+    #add:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: #fff;
+      color: #111;
+      border: 1px solid #d1d5db;
+    }
+    button.secondary:hover {
+      background: #f3f4f6;
+    }
+    .remove-btn {
+      background: var(--remove);
+      color: #fff;
+      border: none;
+    }
+    .remove-btn:hover { background: var(--remove-hover); }
+    .right { justify-self: end }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #f9fafb;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 12px;
+      text-transform: uppercase;
+      color: #6b7280;
+      letter-spacing: .02em;
+    }
+    tfoot td { font-weight: 700 }
+    .muted { color: #6b7280 }
+    .flex { display: flex; gap: 8px; align-items: center }
+
+    /* Desktop/web: inline row of buttons */
+    .actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .actions button { width: auto; }
+
+    @media print {
+      header, .actions, .controls { display: none!important }
+      body { background: #fff }
+      main { margin: 0 }
+      .card { border: none; box-shadow: none }
+      thead th { background: #fff }
+    }
+
+    /* Mobile-friendly layout */
+    @media (max-width: 640px) {
+      .toolbar {
+        grid-template-columns: 1fr !important;
+        gap: 12px;
+      }
+      .right { justify-self: stretch; }
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .actions button, #add {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="https://i.imgur.com/L2L0zEz.png" alt="AA Cables" />
+    <h1>AA Cables Online Quote Builder</h1>
+  </header>
+  <main>
+    <section class="card">
+      <div class="toolbar">
+        <div>
+          <label for="type">Cable type</label>
+          <select id="type"></select>
+        </div>
+        <div>
+          <label for="length">Length (m)</label>
+          <input id="length" type="number" min="0" step="1" placeholder="e.g. 75" />
+        </div>
+        <div>
+          <label for="qty">How many cables</label>
+          <input id="qty" type="number" min="1" step="1" value="1" />
+        </div>
+        <div>
+          <label>£/m (auto)</label>
+          <div class="flex">
+            <input id="unit" type="number" step="0.01" placeholder="auto" disabled />
+            <label class="muted"><input type="checkbox" id="override" /> override</label>
+          </div>
+        </div>
+        <div class="right">
+          <label>&nbsp;</label>
+          <button id="add">Add to schedule</button>
+        </div>
+      </div>
+      <div class="toolbar controls" style="padding-top:0">
+        <div class="muted">
+          Official price source used automatically. If a type has no stored price (e.g. <b>4x6</b>), tick <em>override</em> and enter your £/m.
+        </div>
+        <div class="right actions">
+          <button id="exportPdf" class="secondary">Save as PDF</button>
+          <button id="saveLocal" class="secondary">Save</button>
+          <button id="loadLocal" class="secondary">Load</button>
+          <button id="clear" class="secondary">Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:18px;overflow:hidden">
+      <table id="table">
+        <thead>
+          <tr>
+            <th style="text-align:left">Cable type</th>
+            <th>£/m</th>
+            <th>Length (m)</th>
+            <th>Qty</th>
+            <th style="text-align:right">Line total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4" style="text-align:right">Grand total</td>
+            <td id="grand" style="text-align:right">£0.00</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+  <script>
+    // ---------- Price tables (Official List £/m only) ----------
+    const OFFICIAL_SWA = {
+      '4c-10': 3.92, '4c-16': 4.45, '4c-25': 5.63, '4c-35': 6.79,
+      '4c-50': 8.17, '4c-70': 9.56, '4c-95': 10.94, '4c-120': 12.36,
+      '4c-150': 13.97, '4c-185': 17.66, '4c-240': 18.31, '4c-300': 20.93,
+      '4c-400': 23.54,
+    };
+    const OFFICIAL_SINGLES = {
+      '1c-95': 4.32, '1c-120': 4.51, '1c-150': 4.70, '1c-185': 5.04,
+      '1c-240': 5.76, '1c-300': 6.30, '1c-400': 6.93, '1c-500': 7.56, '1c-630': 8.50,
+    };
+    const OFFICIAL_EARTH = {
+      '1c-10': 2.88, '1c-16': 2.88, '1c-25': 2.88, '1c-35': 2.88,
+      '1c-50': 3.16, '1c-70': 3.45, '1c-95': 3.74, '1c-120': 4.03,
+      '1c-150': 4.32, '1c-185': 4.60, '1c-240': 4.89, '1c-300': 5.18,
+      '1c-400': 5.47, '1c-500': 6.93, '1c-630': 7.56,
+    };
+
+    const oneC = [10,16,25,35,50,70,95,120,150,185,240,300,400,500,630].map(s=>`1x${s}`);
+    const fourC = [6,10,16,25,35,50,70,95,120,150,185,240,300,400].map(s=>`4x${s}`);
+    const ALL_SECTIONS = [...oneC, ...fourC];
+
+    function currency(n){ return isFinite(n) ? `£${Number(n).toFixed(2)}` : '—'; }
+    function parseKey(section){
+      const m = String(section).toLowerCase().replace(/\s+/g,'').match(/(\d+)x(\d+(?:\.\d+)?)/);
+      if(!m) return null; return {cores:Number(m[1]), size:Number(m[2])};
+    }
+    function officialPrice(section){
+      const p = parseKey(section); if(!p) return null; const key = `${p.cores}c-${p.size}`;
+      if(p.cores===4){ return OFFICIAL_SWA[key] ?? null; }
+      if(p.cores===1){ return p.size>=95 ? (OFFICIAL_SINGLES[key] ?? null) : (OFFICIAL_EARTH[key] ?? null); }
+      return null;
+    }
+
+    const state = {lines: JSON.parse(localStorage.getItem('cqb-lines')||'[]')};
+
+    const typeSel = document.getElementById('type');
+    const lenInp = document.getElementById('length');
+    const qtyInp = document.getElementById('qty');
+    const unitInp = document.getElementById('unit');
+    const overrideChk = document.getElementById('override');
+    const addBtn = document.getElementById('add');
+    const tbody = document.getElementById('tbody');
+    const grand = document.getElementById('grand');
+
+    ALL_SECTIONS.sort((a,b)=>{
+      const A=parseKey(a),B=parseKey(b); return A.cores===B.cores?A.size-B.size:A.cores-B.cores;
+    }).forEach(s=>{
+      const opt=document.createElement('option'); opt.value=opt.textContent=s; typeSel.appendChild(opt);
+    });
+
+    function refreshUnitPrice(){
+      const s = typeSel.value; const price = officialPrice(s);
+      if(price==null){ unitInp.value=''; unitInp.placeholder='enter £/m'; unitInp.disabled=!overrideChk.checked; }
+      else { unitInp.value=price; unitInp.disabled=!overrideChk.checked; unitInp.placeholder='auto'; }
+    }
+
+    typeSel.addEventListener('change', refreshUnitPrice);
+    overrideChk.addEventListener('change', ()=>{ unitInp.disabled=!overrideChk.checked && officialPrice(typeSel.value)!=null; });
+
+    addBtn.addEventListener('click', ()=>{
+      const section = typeSel.value;
+      const meters = Number(lenInp.value);
+      const qty = Math.max(1, Number(qtyInp.value||1));
+      let unit = officialPrice(section);
+      if(overrideChk.checked || unit==null){
+        unit = Number(unitInp.value);
+      }
+      if(!isFinite(meters) || meters<=0){ alert('Enter a valid length in meters'); return; }
+      if(!isFinite(unit) || unit<=0){ alert('Enter a valid £/m'); return; }
+      const total = Number((unit*meters*qty).toFixed(2));
+      state.lines.push({section, unit, meters, qty, total});
+      persist();
+      render();
+      lenInp.value=''; qtyInp.value=1; overrideChk.checked=false; refreshUnitPrice();
+    });
+
+    function removeAt(i){ state.lines.splice(i,1); persist(); render(); }
+    function persist(){ localStorage.setItem('cqb-lines', JSON.stringify(state.lines)); }
+
+    function render(){
+      tbody.innerHTML='';
+      let sum=0;
+      state.lines.forEach((r,i)=>{
+        sum+=Number(r.total)||0;
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td style="text-align:left">${r.section}</td>
+          <td style="text-align:center">${currency(r.unit)}</td>
+          <td style="text-align:center">${r.meters}</td>
+          <td style="text-align:center">${r.qty}</td>
+          <td style="text-align:right">${currency(r.total)}</td>
+          <td style="text-align:right"><button class="remove-btn" data-i="${i}">Remove</button></td>`;
+        tr.querySelector('button').addEventListener('click',()=>removeAt(i));
+        tbody.appendChild(tr);
+      });
+      grand.textContent = currency(sum);
+    }
+
+    // Export PDF
+    document.getElementById('exportPdf').addEventListener('click', ()=>{
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.text("AA Cables Quote", 14, 16);
+      let body = state.lines.map(r=>[r.section, currency(r.unit), r.meters, r.qty, currency(r.total)]);
+      let headers = [["Cable", "£/m", "Length", "Qty", "Total"]];
+      doc.autoTable({head: headers, body: body, startY: 20});
+      doc.text("Grand Total: "+grand.textContent, 14, doc.lastAutoTable.finalY + 10);
+      doc.save("cable-quote.pdf");
+    });
+
+    document.getElementById('saveLocal').addEventListener('click', ()=>{
+      const blob = new Blob([JSON.stringify(state.lines,null,2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob); const a=document.createElement('a');
+      a.href=url; a.download='cable-quote.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+    document.getElementById('loadLocal').addEventListener('click', ()=>{
+      const inp=document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
+      inp.onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ state.lines=JSON.parse(r.result)||[]; persist(); render(); }catch(err){ alert('Invalid JSON'); } }; r.readAsText(f); };
+      inp.click();
+    });
+    document.getElementById('clear').addEventListener('click', ()=>{ if(confirm('Clear all lines?')){ state.lines=[]; persist(); render(); }});
+
+    refreshUnitPrice();
+    render();
+  </script>
+</body>
+</html>
